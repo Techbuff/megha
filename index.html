@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Artistry Gallery | Explore, Download, Create</title>
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --bg-color: #0f1115;
+            --card-bg: #1c1f26;
+            --text-main: #ffffff;
+            --text-secondary: #a0a0a0;
+            --accent: #6c5ce7; /* Purple */
+            --accent-hover: #5649c0;
+            --success: #00b894;
+            --overlay: rgba(0, 0, 0, 0.85);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            padding: 2rem 5%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #a8c0ff, #3f2b96);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .nav-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--text-secondary);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+        }
+
+        /* --- Gallery Grid --- */
+        main {
+            padding: 0 5% 4rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .art-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .art-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .card-image-wrapper {
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .art-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .art-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .card-info {
+            padding: 1.2rem;
+        }
+
+        .card-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        /* --- Modal (Popup) --- */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--overlay);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(8px);
+            padding: 1rem;
+        }
+
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 1000px;
+            max-height: 90vh;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-backdrop.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: #ff4757;
+            transform: rotate(90deg);
+        }
+
+        /* Modal Body Layout */
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto; /* Scrollable content */
+        }
+
+        @media (min-width: 768px) {
+            .modal-body {
+                flex-direction: row;
+                height: 600px; /* Fixed height for desktop view */
+                overflow: hidden;
+            }
+            .modal-image-col {
+                width: 60%;
+                height: 100%;
+            }
+            .modal-details-col {
+                width: 40%;
+                height: 100%;
+                overflow-y: auto;
+                border-left: 1px solid rgba(255,255,255,0.05);
+            }
+        }
+
+        .modal-image-col {
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-image-col img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .modal-details-col {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(255,255,255,0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .prompt-section {
+            background: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .prompt-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .prompt-text {
+            font-family: monospace;
+            color: #dfe6e9;
+            font-size: 0.9rem;
+            background: transparent;
+            border: none;
+            width: 100%;
+            resize: none;
+            outline: none;
+            height: 100px;
+            line-height: 1.5;
+        }
+
+        .btn-copy {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .btn-copy:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--accent);
+        }
+
+        .download-section {
+            margin-top: auto; /* Push to bottom */
+        }
+
+        .download-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            display: block;
+        }
+
+        .download-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-download {
+            background-color: #2d3436;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+
+        .btn-download:hover {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .btn-download span {
+            display: block;
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        /* --- Toast Notification --- */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--success);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .modal-content { max-height: 95vh; height: 95vh; }
+            .modal-image-col { height: 40%; }
+            .modal-details-col { height: 60%; padding: 1.5rem; }
+            .download-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Categories -->
+    <header>
+        <h1>AI Vision Gallery</h1>
+        <p class="subtitle">Explore prompts, download high-quality assets, and get inspired.</p>
+        
+        <nav class="nav-filters" id="categoryFilters">
+            <button class="filter-btn active" data-category="all">All Artworks</button>
+            <button class="filter-btn" data-category="scifi">Sci-Fi</button>
+            <button class="filter-btn" data-category="portrait">Portraits</button>
+            <button class="filter-btn" data-category="landscape">Landscapes</button>
+            <button class="filter-btn" data-category="abstract">Abstract</button>
+        </nav>
+    </header>
+
+    <!-- Main Gallery -->
+    <main>
+        <section class="gallery-grid" id="galleryGrid">
+            <!-- Gallery items will be injected here by JavaScript -->
+        </section>
+    </main>
+
+    <!-- Modal / Popup -->
+    <div class="modal-backdrop" id="imageModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeModal">&times;</button>
+            
+            <div class="modal-body">
+                <!-- Left: Image -->
+                <div class="modal-image-col">
+                    <img src="" alt="AI Artwork" id="modalImg">
+                </div>
+
+                <!-- Right: Details -->
+                <div class="modal-details-col">
+                    <div>
+                        <div class="modal-tags" id="modalTags">
+                            <!-- Tags injected here -->
+                        </div>
+                        <h2 class="modal-title" id="modalTitle">Artwork Title</h2>
+                    </div>
+
+                    <!-- Prompt Section -->
+                    <div class="prompt-section">
+                        <div class="prompt-label">
+                            Generation Prompt
+                            <button class="btn-copy" id="copyPromptBtn">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                Copy
+                            </button>
+                        </div>
+                        <textarea class="prompt-text" id="modalPrompt" readonly></textarea>
+                    </div>
+
+                    <!-- Download Section -->
+                    <div class="download-section">
+                        <span class="download-label">Download Options</span>
+                        <div class="download-options">
+                            <a href="#" class="btn-download" id="dlLow" onclick="handleDownload(event, 'Low Quality')">
+                                Low Res
+                                <span>720p JPG</span>
+                            </a>
+                            <a href="#" class="btn-download" id="dlMed" onclick="handleDownload(event, 'Medium Quality')">
+                                High Res
+                                <span>1080p PNG</span>
+                            </a>
+                            <a href="#" class="btn-download" id="dlHigh" onclick="handleDownload(event, 'Original Quality')">
+                                Original
+                                <span>4K Source</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Prompt copied to clipboard!</div>
+
+    <footer>
+        <p>&copy; 2023 AI Vision Gallery. All images generated by AI.</p>
+    </footer>
+
+    <script>
+        // --- Data: Mock AI Artworks ---
+        const artworks = [
+            {
+                id: 1,
+                title: "Cyberpunk Tokyo Rain",
+                category: "scifi",
+                imageUrl: "https://picsum.photos/id/20/800/600", // Using specific Picsum IDs for consistency
+                prompt: "Cyberpunk street level view of Tokyo at night, heavy rain, neon signs reflecting in puddles, futuristic cars, volumetric lighting, 8k resolution, unreal engine 5 render style.",
+                dimensions: "800x600"
+            },
+            {
+                id: 2,
+                title: "Ethereal Forest Spirit",
+                category: "portrait",
+                imageUrl: "https://picsum.photos/id/64/800/1000",
+                prompt: "Portrait of a forest spirit made of vines and flowers, soft natural lighting, bokeh background, intricate details, fantasy art style, oil painting texture.",
+                dimensions: "800x1000"
+            },
+            {
+                id: 3,
+                title: "Martian Colony Base",
+                category: "scifi",
+                imageUrl: "https://picsum.photos/id/163/800/600",
+                prompt: "Futuristic habitat on Mars, red dust, large glass dome, Earth in the sky, cinematic lighting, sci-fi concept art, matte painting.",
+                dimensions: "800x600"
+            },
+            {
+                id: 4,
+                title: "Mountain Lake Sunrise",
+                category: "landscape",
+                imageUrl: "https://picsum.photos/id/10/800/600",
+                prompt: "Serene lake surrounded by snow capped mountains, sunrise lighting reflecting on water, hyperrealistic, wide angle lens, 4k.",
+                dimensions: "800x600"
+            },
+            {
+                id: 5,
+                title: "Neon Geometric Flow",
+                category: "abstract",
+                imageUrl: "https://picsum.photos/id/16/800/800",
+                prompt: "Abstract geometric shapes flowing like liquid, neon blue and pink colors, dark background, 3d render, glossy texture, minimalism.",
+                dimensions: "800x800"
+            },
+            {
+                id: 6,
+                title: "Steampunk Engineer",
+                category: "portrait",
+                imageUrl: "https://picsum.photos/id/91/800/800",
+                prompt: "Old man with brass goggles and steam powered mechanical arm, victorian era clothing, steam and gears background, detailed illustration.",
+                dimensions: "800x800"
+            },
+            {
+                id: 7,
+                title: "Galactic Nebula",
+                category: "landscape",
+                imageUrl: "https://picsum.photos/id/125/800/500",
+                prompt: "View from a spaceship cockpit looking out at a vibrant purple and blue nebula, stars, cinematic composition, space art.",
+                dimensions: "800x500"
+            },
+            {
+                id: 8,
+                title: "Fluid Oil Spill",
+                category: "abstract",
+                imageUrl: "https://picsum.photos/id/180/800/600",
+                prompt: "Colorful oil mixing with water, macro photography, vibrant swirls, rainbow colors, liquid art.",
+                dimensions: "800x600"
+            }
+        ];
+
+        // --- DOM Elements ---
+        const galleryGrid = document.getElementById('galleryGrid');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const modal = document.getElementById('imageModal');
+        const closeModalBtn = document.getElementById('closeModal');
+        const toast = document.getElementById('toast');
+        
+        // Modal Content Elements
+        const modalImg = document.getElementById('modalImg');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalTags = document.getElementById('modalTags');
+        const modalPrompt = document.getElementById('modalPrompt');
+        const copyPromptBtn = document.getElementById('copyPromptBtn');
+        const dlLow = document.getElementById('dlLow');
+        const dlMed = document.getElementById('dlMed');
+        const dlHigh = document.getElementById('dlHigh');
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGallery('all');
+        });
+
+        // --- Functions ---
+
+        // 1. Render Gallery
+        function renderGallery(filter) {
+            galleryGrid.innerHTML = ''; // Clear existing
+
+            const filteredData = filter === 'all' 
+                ? artworks 
+                : artworks.filter(art => art.category === filter);
+
+            filteredData.forEach(art => {
+                const card = document.createElement('article');
+                card.className = 'art-card';
+                card.onclick = () => openModal(art.id);
+
+                card.innerHTML = `
+                    <div class="card-image-wrapper">
+                        <img src="${art.imageUrl}" alt="${art.title}" loading="lazy">
+                    </div>
+                    <div class="card-info">
+                        <div class="card-category">${art.category}</div>
+                        <h3 class="card-title">${art.title}</h3>
+                    </div>
+                `;
+                galleryGrid.appendChild(card);
+            });
+        }
+
+        // 2. Filter Logic
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all
+                filterButtons.forEach(b => b.classList.remove('active'));
+                // Add active to clicked
+                btn.classList.add('active');
+                
+                // Render new content
+                renderGallery(btn.dataset.category);
+            });
+        });
+
+        // 3. Modal Logic
+        function openModal(id) {
+            const art = artworks.find(item => item.id === id);
+            if (!art) return;
+
+            // Populate Data
+            modalImg.src = art.imageUrl;
+            modalTitle.textContent = art.title;
+            modalPrompt.value = art.prompt;
+            
+            // Populate Tags
+            modalTags.innerHTML = `
+                <span class="tag">#${art.category}</span>
+                <span class="tag">AI Generated</span>
+            `;
+
+            // Setup Dummy Download Links
+            // In a real app, these would point to actual distinct file paths.
+            // Here we use the same image but with different names for demonstration.
+            setupDownloadLinks(art);
+
+            // Show Modal
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function setupDownloadLinks(art) {
+            const baseUrl = art.imageUrl;
+            
+            // Note: Picsum redirects, so these are simulated links.
+            dlLow.href = baseUrl;
+            dlLow.setAttribute('download', `${art.title}_low.jpg`);
+            
+            dlMed.href = baseUrl;
+            dlMed.setAttribute('download', `${art.title}_high.png`);
+            
+            dlHigh.href = baseUrl;
+            dlHigh.setAttribute('download', `${art.title}_original.png`);
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto'; // Restore scrolling
+        }
+
+        // Close Event Listeners
+        closeModalBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+        });
+
+        // 4. Copy Prompt Logic
+        copyPromptBtn.addEventListener('click', () => {
+            const textToCopy = modalPrompt.value;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showToast("Prompt copied to clipboard!");
+                
+                // Visual feedback on button
+                const originalContent = copyPromptBtn.innerHTML;
+                copyPromptBtn.innerHTML = `Copied!`;
+                copyPromptBtn.style.color = 'var(--success)';
+                
+                setTimeout(() => {
+                    copyPromptBtn.innerHTML = originalContent;
+                    copyPromptBtn.style.color = '';
+                }, 2000);
+            }).catch(err => {
+                showToast("Failed to copy prompt.");
+                console.error('Failed to copy: ', err);
+            });
+        });
+
+        // 5. Download Handler (Simulation)
+        window.handleDownload = function(event, quality) {
+            // Prevent default navigation only if we want to show a message
+            // For a real file, we might let the browser handle the download attribute directly.
+            event.preventDefault();
+            
+            showToast(`Starting download: ${quality}...`);
+            
+            // Simulate download delay
+            setTimeout(() => {
+                // In a real app with real distinct files, we would force the click here:
+                // window.location.href = event.target.href;
+                
+                // For this demo using Picsum (which blocks cross-origin downloads via JS sometimes):
+                const link = document.createElement('a');
+                link.href = event.target.href;
+                link.download = event.target.getAttribute('download');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }, 500);
+        };
+
+        // 6. Toast Notification
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>
