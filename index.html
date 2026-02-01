@@ -3,749 +3,850 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Artistry Gallery | Explore, Download, Create</title>
+    <title>MeghasView | Advanced Creator Platform</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mv: {
+                            gold: {
+                                100: '#FEF3C7',
+                                200: '#FDE68A',
+                                400: '#FBBF24',
+                                500: '#F59E0B',
+                                600: '#D97706',
+                                700: '#B45309',
+                            },
+                            sand: '#F8FAFC',
+                            dark: '#0F172A',
+                            accent: '#EA580C' // Deep Saffron
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cinzel', 'serif'],
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
+                        'glow': '0 0 15px rgba(245, 158, 11, 0.3)'
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        /* --- CSS Variables & Reset --- */
-        :root {
-            --bg-color: #0f1115;
-            --card-bg: #1c1f26;
-            --text-main: #ffffff;
-            --text-secondary: #a0a0a0;
-            --accent: #6c5ce7; /* Purple */
-            --accent-hover: #5649c0;
-            --success: #00b894;
-            --overlay: rgba(0, 0, 0, 0.85);
-            --border-radius: 12px;
-            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        /* Custom Utilities */
         body {
-            font-family: var(--font-family);
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden;
+            background: linear-gradient(135deg, #F8FAFC 0%, #FEF3C7 100%);
+            background-attachment: fixed;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
         }
 
-        /* --- Header & Navigation --- */
-        header {
-            padding: 2rem 5%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
-            margin-bottom: 2rem;
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.3s ease;
         }
 
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, #a8c0ff, #3f2b96);
+        .glass-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #B45309, #D97706);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            font-weight: 800;
         }
 
-        .subtitle {
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-            font-size: 1.1rem;
+        /* Hide scrollbar for clean UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
-        .nav-filters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: center;
+        /* Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
         }
-
-        .filter-btn {
-            background: transparent;
-            border: 1px solid rgba(255,255,255,0.2);
-            color: var(--text-secondary);
-            padding: 0.6rem 1.2rem;
-            border-radius: 50px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            transition: var(--transition);
-        }
-
-        .filter-btn:hover, .filter-btn.active {
-            background-color: var(--accent);
-            border-color: var(--accent);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
-        }
-
-        /* --- Gallery Grid --- */
-        main {
-            padding: 0 5% 4rem 5%;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 2rem;
-        }
-
-        .art-card {
-            background-color: var(--card-bg);
-            border-radius: var(--border-radius);
-            overflow: hidden;
-            cursor: pointer;
-            transition: var(--transition);
-            position: relative;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        .art-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            border-color: rgba(255,255,255,0.1);
-        }
-
-        .card-image-wrapper {
-            width: 100%;
-            height: 250px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .art-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
-        }
-
-        .art-card:hover img {
-            transform: scale(1.1);
-        }
-
-        .card-info {
-            padding: 1.2rem;
-        }
-
-        .card-category {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--accent);
-            margin-bottom: 0.5rem;
-            font-weight: 700;
-        }
-
-        .card-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: white;
-        }
-
-        /* --- Modal (Popup) --- */
-        .modal-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: var(--overlay);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-            backdrop-filter: blur(8px);
-            padding: 1rem;
-        }
-
-        .modal-backdrop.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .modal-content {
-            background-color: var(--card-bg);
-            width: 100%;
-            max-width: 1000px;
-            max-height: 90vh;
-            border-radius: 16px;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            position: relative;
-            transform: scale(0.95);
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .modal-backdrop.active .modal-content {
-            transform: scale(1);
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background: rgba(0,0,0,0.5);
-            border: none;
-            color: white;
-            font-size: 1.5rem;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: var(--transition);
-        }
-
-        .modal-close:hover {
-            background: #ff4757;
-            transform: rotate(90deg);
-        }
-
-        /* Modal Body Layout */
-        .modal-body {
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto; /* Scrollable content */
-        }
-
-        @media (min-width: 768px) {
-            .modal-body {
-                flex-direction: row;
-                height: 600px; /* Fixed height for desktop view */
-                overflow: hidden;
-            }
-            .modal-image-col {
-                width: 60%;
-                height: 100%;
-            }
-            .modal-details-col {
-                width: 40%;
-                height: 100%;
-                overflow-y: auto;
-                border-left: 1px solid rgba(255,255,255,0.05);
-            }
-        }
-
-        .modal-image-col {
-            background-color: #000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-image-col img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .modal-details-col {
-            padding: 2.5rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .modal-title {
-            font-size: 1.8rem;
-            line-height: 1.2;
-            margin-bottom: 0.5rem;
-        }
-
-        .modal-tags {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .tag {
-            background: rgba(255,255,255,0.1);
-            padding: 0.25rem 0.75rem;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-
-        .prompt-section {
-            background: rgba(0,0,0,0.2);
-            padding: 1rem;
-            border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        .prompt-label {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--accent);
-            margin-bottom: 0.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .prompt-text {
-            font-family: monospace;
-            color: #dfe6e9;
-            font-size: 0.9rem;
-            background: transparent;
-            border: none;
-            width: 100%;
-            resize: none;
-            outline: none;
-            height: 100px;
-            line-height: 1.5;
-        }
-
-        .btn-copy {
-            background: none;
-            border: none;
-            color: var(--text-main);
-            cursor: pointer;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 8px;
-            border-radius: 4px;
-            transition: var(--transition);
-        }
-
-        .btn-copy:hover {
-            background: rgba(255,255,255,0.1);
-            color: var(--accent);
-        }
-
-        .download-section {
-            margin-top: auto; /* Push to bottom */
-        }
-
-        .download-label {
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 0.8rem;
-            display: block;
-        }
-
-        .download-options {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
-        }
-
-        .btn-download {
-            background-color: #2d3436;
-            color: white;
-            border: 1px solid rgba(255,255,255,0.1);
-            padding: 0.8rem;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: var(--transition);
-            text-align: center;
-            text-decoration: none;
-            display: block;
-        }
-
-        .btn-download:hover {
-            background-color: var(--accent);
-            border-color: var(--accent);
-        }
-
-        .btn-download span {
-            display: block;
-            font-size: 0.7rem;
-            opacity: 0.7;
-            margin-top: 2px;
-        }
-
-        /* --- Toast Notification --- */
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background-color: var(--success);
-            color: white;
-            padding: 0.8rem 2rem;
-            border-radius: 50px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            font-weight: 600;
-            opacity: 0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 2000;
-        }
-
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
-            opacity: 1;
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 2rem;
-            border-top: 1px solid rgba(255,255,255,0.05);
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        /* Mobile Adjustments */
-        @media (max-width: 600px) {
-            h1 { font-size: 2rem; }
-            .gallery-grid { grid-template-columns: 1fr; }
-            .modal-content { max-height: 95vh; height: 95vh; }
-            .modal-image-col { height: 40%; }
-            .modal-details-col { height: 60%; padding: 1.5rem; }
-            .download-options { grid-template-columns: 1fr; }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
         }
     </style>
 </head>
-<body>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Header & Categories -->
-    <header>
-        <h1>AI Vision Gallery</h1>
-        <p class="subtitle">Explore prompts, download high-quality assets, and get inspired.</p>
-        
-        <nav class="nav-filters" id="categoryFilters">
-            <button class="filter-btn active" data-category="all">All Artworks</button>
-            <button class="filter-btn" data-category="scifi">Sci-Fi</button>
-            <button class="filter-btn" data-category="portrait">Portraits</button>
-            <button class="filter-btn" data-category="landscape">Landscapes</button>
-            <button class="filter-btn" data-category="abstract">Abstract</button>
-        </nav>
-    </header>
-
-    <!-- Main Gallery -->
-    <main>
-        <section class="gallery-grid" id="galleryGrid">
-            <!-- Gallery items will be injected here by JavaScript -->
-        </section>
-    </main>
-
-    <!-- Modal / Popup -->
-    <div class="modal-backdrop" id="imageModal">
-        <div class="modal-content">
-            <button class="modal-close" id="closeModal">&times;</button>
-            
-            <div class="modal-body">
-                <!-- Left: Image -->
-                <div class="modal-image-col">
-                    <img src="" alt="AI Artwork" id="modalImg">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-panel border-b border-white/40 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-3 cursor-pointer">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-mv-gold-400 to-mv-gold-600 flex items-center justify-center text-white shadow-lg">
+                        <i class="fa-solid fa-om text-xl"></i>
+                    </div>
+                    <span class="font-serif text-2xl font-bold text-slate-900 tracking-wide">MeghasView</span>
                 </div>
 
-                <!-- Right: Details -->
-                <div class="modal-details-col">
-                    <div>
-                        <div class="modal-tags" id="modalTags">
-                            <!-- Tags injected here -->
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="text-slate-600 hover:text-mv-gold-600 font-medium transition">Discover</a>
+                    <a href="#creators" class="text-slate-600 hover:text-mv-gold-600 font-medium transition">Creators</a>
+                    <a href="#prompts" class="text-slate-600 hover:text-mv-gold-600 font-medium transition">Prompts</a>
+                    <a href="#calendar" class="text-slate-600 hover:text-mv-gold-600 font-medium transition">Calendar</a>
+                </div>
+
+                <!-- Auth Buttons -->
+                <div class="hidden md:flex items-center gap-4">
+                    <button class="text-slate-600 hover:text-mv-gold-600 font-medium">Log In</button>
+                    <button class="bg-gradient-to-r from-mv-gold-500 to-mv-gold-600 text-white px-6 py-2.5 rounded-full font-medium shadow-lg shadow-mv-gold-500/30 hover:shadow-mv-gold-500/50 hover:scale-105 transition transform">
+                        Join as Creator
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button class="text-slate-600 hover:text-mv-gold-600 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-24 pb-12">
+        
+        <!-- Hero Section -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 relative">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Text Content -->
+                <div class="space-y-8 animate-float">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-mv-gold-100 text-mv-gold-700 text-sm font-semibold border border-mv-gold-200">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>100% Original & Commercial Safe</span>
+                    </div>
+                    <h1 class="font-serif text-5xl md:text-6xl lg:text-7xl font-bold leading-tight text-slate-900">
+                        Original Devotional Art & <span class="text-gradient">Wisdom</span>
+                    </h1>
+                    <p class="text-lg text-slate-600 max-w-lg leading-relaxed">
+                        Created, not copied. Explore a premium ecosystem of AI-assisted mythology art, verified generation prompts, and spiritual wisdom.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button class="px-8 py-4 bg-slate-900 text-white rounded-full font-semibold hover:bg-slate-800 transition shadow-xl flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-compass"></i> Start Exploring
+                        </button>
+                        <button class="px-8 py-4 glass-panel text-slate-800 rounded-full font-semibold hover:bg-white transition border border-slate-200 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-palette"></i> Creator Guidelines
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero Visual (Abstract Representation) -->
+                <div class="relative h-[500px] w-full rounded-3xl overflow-hidden shadow-2xl glass-panel p-2 flex items-center justify-center group">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-mv-gold-200 to-orange-100 opacity-50"></div>
+                    <!-- Abstract Art Composition using HTML/CSS -->
+                    <div class="relative z-10 w-full h-full rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1545486332-9e0999c535b2?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-60 mix-blend-overlay"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                        
+                        <!-- Floating Card -->
+                        <div class="absolute bottom-10 left-10 right-10 glass-panel p-6 rounded-2xl border-l-4 border-mv-gold-500 transform translate-y-4 group-hover:translate-y-0 transition duration-500">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-xs font-bold text-mv-gold-600 uppercase tracking-wider">Featured Art</span>
+                                <div class="flex gap-1 text-mv-gold-400 text-xs">
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                </div>
+                            </div>
+                            <h3 class="font-serif text-2xl text-white mb-1">Celestial Dance of Shiva</h3>
+                            <p class="text-slate-300 text-sm mb-4">Cinematic • 8K Resolution • Mythological</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex -space-x-2">
+                                    <div class="w-8 h-8 rounded-full bg-slate-700 border-2 border-slate-800"></div>
+                                    <div class="w-8 h-8 rounded-full bg-slate-600 border-2 border-slate-800"></div>
+                                </div>
+                                <button onclick="openDownloadModal()" class="text-mv-gold-400 hover:text-white text-sm font-semibold transition">
+                                    View Details <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
                         </div>
-                        <h2 class="modal-title" id="modalTitle">Artwork Title</h2>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calendar & Wisdom Widget -->
+        <section id="calendar" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- DYNAMIC TODAY'S PANCHANG (Updated) -->
+                <div class="glass-card rounded-3xl p-8 relative overflow-hidden group cursor-pointer transition-all hover:shadow-lg" onclick="openPanchangModal()">
+                    
+                    <!-- Header -->
+                    <div class="flex justify-between items-start mb-6 relative z-10">
+                        <div>
+                            <div id="panchang-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-mv-gold-100 text-mv-gold-700 text-xs font-bold border border-mv-gold-200 mb-2 transition-colors duration-300">
+                                <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
+                                <span id="panchang-badge-text">Estimated Data</span>
+                            </div>
+                            <h3 class="font-serif text-xl font-bold text-slate-800">Today's Panchang</h3>
+                        </div>
+                        <div class="text-mv-gold-600 opacity-20 group-hover:opacity-40 transition transform group-hover:rotate-12">
+                            <i class="fa-solid fa-calendar-days text-4xl"></i>
+                        </div>
                     </div>
 
-                    <!-- Prompt Section -->
-                    <div class="prompt-section">
-                        <div class="prompt-label">
-                            Generation Prompt
-                            <button class="btn-copy" id="copyPromptBtn">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                                Copy
+                    <!-- Location Display -->
+                    <div id="location-display" class="text-xs text-slate-500 bg-slate-50/80 px-3 py-1.5 rounded-lg inline-flex items-center gap-2 mb-6 border border-slate-100">
+                        <i class="fa-solid fa-location-dot"></i> Detecting location...
+                    </div>
+
+                    <!-- Grid Data -->
+                    <div class="space-y-3 mb-6 relative z-10">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                            <span class="text-slate-500 text-xs uppercase tracking-wide font-semibold">Tithi</span>
+                            <span id="tithi-value" class="font-semibold text-slate-800 text-sm">--</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                            <span class="text-slate-500 text-xs uppercase tracking-wide font-semibold">Nakshatra</span>
+                            <span id="nakshatra-value" class="font-semibold text-slate-800 text-sm">--</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                            <span class="text-slate-500 text-xs uppercase tracking-wide font-semibold">Yoga</span>
+                            <span id="yoga-value" class="font-semibold text-slate-800 text-sm">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Quote Section -->
+                    <div class="bg-gradient-to-br from-mv-gold-50 to-white p-4 rounded-xl border border-mv-gold-100 mb-6 relative z-10">
+                        <p id="daily-quote" class="text-sm text-mv-gold-900 italic leading-relaxed">Loading wisdom...</p>
+                    </div>
+
+                    <!-- Click Hint -->
+                    <div class="text-center text-[10px] text-slate-400 uppercase tracking-wider font-semibold mb-3 group-hover:text-mv-gold-500 transition">
+                        Tap card for detailed timings
+                    </div>
+
+                    <!-- Action Button (Stop Propagation) -->
+                    <button id="get-accurate-btn" onclick="event.stopPropagation(); getAccurateLocation()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition shadow-md flex items-center justify-center gap-2 relative z-20">
+                        <i class="fa-solid fa-crosshairs text-xs"></i> 
+                        <span>Get Accurate Data</span>
+                    </button>
+                </div>
+
+                <!-- Daily Quote -->
+                <div class="glass-card rounded-3xl p-8 bg-gradient-to-br from-white to-mv-gold-50">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-full bg-mv-gold-100 flex items-center justify-center text-mv-gold-600">
+                            <i class="fa-solid fa-quote-left"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-slate-800">Daily Wisdom</h3>
+                    </div>
+                    <blockquote class="text-lg font-medium text-slate-700 mb-6 leading-relaxed">
+                        "You have a right to perform your prescribed duties, but you are not entitled to the fruits of your actions."
+                    </blockquote>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-slate-200 overflow-hidden">
+                            <!-- Placeholder for Krishna -->
+                            <img src="https://ui-avatars.com/api/?name=Krishna&background=random" alt="Deity" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-900">Bhagavad Gita</p>
+                            <p class="text-sm text-slate-500">Chapter 2, Verse 47</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Widget -->
+                <div class="glass-card rounded-3xl p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-serif text-xl font-bold text-slate-800">Quiz of the Day</h3>
+                        <span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-md">+50 Points</span>
+                    </div>
+                    <p class="text-slate-700 mb-6 font-medium">Who is the charioteer of Arjuna in the Mahabharata war?</p>
+                    <div class="space-y-3" id="quiz-options">
+                        <button onclick="checkAnswer(this, false)" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-mv-gold-400 hover:bg-mv-gold-50 transition text-sm font-medium">A. Bhishma</button>
+                        <button onclick="checkAnswer(this, true)" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-mv-gold-400 hover:bg-mv-gold-50 transition text-sm font-medium">B. Lord Krishna</button>
+                        <button onclick="checkAnswer(this, false)" class="w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-mv-gold-400 hover:bg-mv-gold-50 transition text-sm font-medium">C. Dronacharya</button>
+                    </div>
+                    <div id="quiz-feedback" class="mt-4 text-sm font-semibold hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advanced Creator System (Prompt Showcase) -->
+        <section id="prompts" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
+            <div class="text-center mb-12">
+                <span class="text-mv-gold-600 font-bold tracking-wider text-sm uppercase">The Engine of Art</span>
+                <h2 class="font-serif text-4xl font-bold text-slate-900 mt-2 mb-4">Advanced Prompt Engineering</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">Every image on MeghasView is backed by verified, high-fidelity generation prompts. Creators share their secrets.</p>
+            </div>
+
+            <!-- Prompt Card -->
+            <div class="glass-panel rounded-3xl p-1 shadow-xl border border-white/60">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 rounded-2xl overflow-hidden bg-white/50">
+                    <!-- Image Side -->
+                    <div class="lg:col-span-5 h-80 lg:h-auto relative bg-slate-900">
+                        <img src="https://images.unsplash.com/photo-1620694107026-63cc492f5a6b?q=80&w=1974&auto=format&fit=crop" alt="Mythological Art" class="w-full h-full object-cover opacity-90">
+                        <div class="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs px-3 py-1 rounded-full border border-white/20">
+                            <i class="fa-solid fa-video mr-1"></i> Video Supported
+                        </div>
+                    </div>
+                    
+                    <!-- Data Side -->
+                    <div class="lg:col-span-7 p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="font-serif text-2xl font-bold text-slate-900">Golden Avatar Descending</h3>
+                                    <p class="text-slate-500 text-sm">By <span class="text-mv-gold-600 font-semibold">@MasterCreator</span> • 2h ago</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="px-3 py-1 bg-mv-gold-100 text-mv-gold-700 rounded-full text-xs font-bold border border-mv-gold-200">Cinematic</span>
+                                    <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold border border-blue-200">8K</span>
+                                </div>
+                            </div>
+
+                            <!-- The Prompt Box -->
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6 relative group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Generation Prompt</span>
+                                    <button class="text-slate-400 hover:text-mv-gold-600 transition" onclick="copyPrompt()">
+                                        <i class="fa-regular fa-copy"></i>
+                                    </button>
+                                </div>
+                                <p class="font-mono text-sm text-slate-700 leading-relaxed" id="prompt-text">
+                                    Hyper-realistic portrait of Lord Vishnu holding a Sudarshana Chakra, divine golden aura, intricate jewelry, cinematic lighting, 8k resolution, unreal engine 5 render, detailed texture, mythological art style, volumetric fog, god rays...
+                                </p>
+                                <div class="absolute inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-300 rounded-xl cursor-pointer" onclick="copyPrompt()">
+                                    <span class="text-mv-gold-600 font-bold">Click to Copy</span>
+                                </div>
+                            </div>
+
+                            <!-- Parameters Grid -->
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                                <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                                    <p class="text-xs text-slate-400">Aspect Ratio</p>
+                                    <p class="font-semibold text-slate-800">9:16</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                                    <p class="text-xs text-slate-400">Style</p>
+                                    <p class="font-semibold text-slate-800">Cinematic</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                                    <p class="text-xs text-slate-400">Lighting</p>
+                                    <p class="font-semibold text-slate-800">Temple Glow</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-slate-100 shadow-sm">
+                                    <p class="text-xs text-slate-400">Negative</p>
+                                    <p class="font-semibold text-slate-800 truncate">Blurry, artifacts...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                            <div class="flex items-center gap-4">
+                                <button class="flex items-center gap-2 text-slate-500 hover:text-red-500 transition"><i class="fa-regular fa-heart"></i> 1.2k</button>
+                                <button class="flex items-center gap-2 text-slate-500 hover:text-blue-500 transition"><i class="fa-regular fa-comment"></i> 45</button>
+                            </div>
+                            <button onclick="openDownloadModal()" class="bg-slate-900 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-slate-800 transition flex items-center gap-2">
+                                <i class="fa-solid fa-download"></i> Download
                             </button>
                         </div>
-                        <textarea class="prompt-text" id="modalPrompt" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Legal & Compliance Strip -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
+            <div class="bg-slate-900 rounded-3xl p-8 md:p-12 text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-mv-gold-500 rounded-full filter blur-[100px] opacity-20"></div>
+                <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="font-serif text-3xl font-bold mb-4">Commercial Safe & Legal</h3>
+                        <p class="text-slate-300 mb-6 leading-relaxed">
+                            We adhere to strict contributor agreements. No scraping, no reposting. Every upload is verified for originality and commercial safety.
+                        </p>
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 text-slate-300">
+                                <i class="fa-solid fa-shield-halved text-mv-gold-400"></i> Verified Original Content
+                            </li>
+                            <li class="flex items-center gap-3 text-slate-300">
+                                <i class="fa-solid fa-file-contract text-mv-gold-400"></i> Contributor License Agreement
+                            </li>
+                            <li class="flex items-center gap-3 text-slate-300">
+                                <i class="fa-solid fa-ban text-mv-gold-400"></i> No Copyrighted Characters
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur-md p-6 rounded-2xl border border-white/10">
+                        <h4 class="font-bold text-lg mb-4 text-mv-gold-200">Contributor Agreement Summary</h4>
+                        <p class="text-sm text-slate-400 mb-4">
+                            By uploading, you confirm: <br>
+                            "This content is original and created exclusively for MeghasView. I own the rights or have full permission. MeghasView gets display + distribution rights."
+                        </p>
+                        <button class="w-full py-3 border border-white/20 rounded-lg hover:bg-white/10 transition text-sm font-semibold">
+                            Read Full Legal Terms
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-full bg-mv-gold-600 flex items-center justify-center text-white">
+                            <i class="fa-solid fa-om text-sm"></i>
+                        </div>
+                        <span class="font-serif text-xl font-bold text-slate-900">MeghasView</span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Connecting the world through authentic, original devotional art and wisdom.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Platform</h4>
+                    <ul class="space-y-2 text-sm text-slate-500">
+                        <li><a href="#" class="hover:text-mv-gold-600">Browse Art</a></li>
+                        <li><a href="#" class="hover:text-mv-gold-600">Top Creators</a></li>
+                        <li><a href="#" class="hover:text-mv-gold-600">Prompt Library</a></li>
+                        <li><a href="#" class="hover:text-mv-gold-600">Hindu Calendar</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Community</h4>
+                    <ul class="space-y-2 text-sm text-slate-500">
+                        <li><a href="#" class="hover:text-mv-gold-600">Become a Creator</a></li>
+                        <li><a href="#" class="hover:text-mv-gold-600">Contributor Guidelines</a></li>
+                        <li><a href="#" class="hover:text-mv-gold-600">Code of Conduct</a></li>
+                        <li><a href="#" class="hover:text-mv-gold-600">Support</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Connect</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-mv-gold-500 hover:text-white transition"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-mv-gold-500 hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-mv-gold-500 hover:text-white transition"><i class="fa-brands fa-twitter"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-100 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-slate-400 text-xs">© 2023 MeghasView. All rights reserved.</p>
+                <div class="flex gap-6 text-xs text-slate-400">
+                    <a href="#" class="hover:text-slate-600">Privacy Policy</a>
+                    <a href="#" class="hover:text-slate-600">Terms of Service</a>
+                    <a href="#" class="hover:text-slate-600">Copyright Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Download Modal -->
+    <div id="downloadModal" class="fixed inset-0 z-[100] hidden">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeDownloadModal()"></div>
+        
+        <!-- Modal Content -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-4">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden animate-float">
+                <div class="relative h-48 bg-slate-900">
+                    <img src="https://images.unsplash.com/photo-1620694107026-63cc492f5a6b?q=80&w=1974&auto=format&fit=crop" class="w-full h-full object-cover opacity-80">
+                    <button onclick="closeDownloadModal()" class="absolute top-4 right-4 bg-black/30 hover:bg-black/50 text-white rounded-full w-8 h-8 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="p-6">
+                    <h3 class="font-serif text-xl font-bold text-slate-900 mb-1">Golden Avatar Descending</h3>
+                    <p class="text-slate-500 text-sm mb-6">Select resolution for download</p>
+                    
+                    <div class="space-y-3 mb-6">
+                        <label class="flex items-center justify-between p-3 border border-slate-200 rounded-xl cursor-pointer hover:border-mv-gold-400 hover:bg-mv-gold-50 transition">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="resolution" class="text-mv-gold-600 focus:ring-mv-gold-500">
+                                <span class="text-sm font-medium text-slate-700">720p HD</span>
+                            </div>
+                            <span class="text-xs text-slate-400">Free</span>
+                        </label>
+                        <label class="flex items-center justify-between p-3 border border-slate-200 rounded-xl cursor-pointer hover:border-mv-gold-400 hover:bg-mv-gold-50 transition">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="resolution" class="text-mv-gold-600 focus:ring-mv-gold-500">
+                                <span class="text-sm font-medium text-slate-700">1080p Full HD</span>
+                            </div>
+                            <span class="text-xs text-slate-400">Free</span>
+                        </label>
+                        <label class="flex items-center justify-between p-3 border border-slate-200 rounded-xl cursor-pointer hover:border-mv-gold-400 hover:bg-mv-gold-50 transition relative overflow-hidden">
+                            <div class="absolute top-0 right-0 bg-mv-gold-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-bl-lg">PRO</div>
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="resolution" class="text-mv-gold-600 focus:ring-mv-gold-500">
+                                <span class="text-sm font-medium text-slate-700">4K Ultra HD</span>
+                            </div>
+                            <span class="text-xs text-mv-gold-600 font-bold">Credits: 2</span>
+                        </label>
                     </div>
 
-                    <!-- Download Section -->
-                    <div class="download-section">
-                        <span class="download-label">Download Options</span>
-                        <div class="download-options">
-                            <a href="#" class="btn-download" id="dlLow" onclick="handleDownload(event, 'Low Quality')">
-                                Low Res
-                                <span>720p JPG</span>
-                            </a>
-                            <a href="#" class="btn-download" id="dlMed" onclick="handleDownload(event, 'Medium Quality')">
-                                High Res
-                                <span>1080p PNG</span>
-                            </a>
-                            <a href="#" class="btn-download" id="dlHigh" onclick="handleDownload(event, 'Original Quality')">
-                                Original
-                                <span>4K Source</span>
-                            </a>
-                        </div>
-                    </div>
+                    <button class="w-full bg-gradient-to-r from-mv-gold-500 to-mv-gold-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-mv-gold-500/30 hover:shadow-mv-gold-500/50 transition transform hover:scale-[1.02]">
+                        Download Now
+                    </button>
+                    <p class="text-center text-xs text-slate-400 mt-4">By downloading, you agree to our <a href="#" class="underline">License Agreement</a>.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div class="toast" id="toast">Prompt copied to clipboard!</div>
-
-    <footer>
-        <p>&copy; 2023 AI Vision Gallery. All images generated by AI.</p>
-    </footer>
-
-    <script>
-        // --- Data: Mock AI Artworks ---
-        const artworks = [
-            {
-                id: 1,
-                title: "Cyberpunk Tokyo Rain",
-                category: "scifi",
-                imageUrl: "https://picsum.photos/id/20/800/600", // Using specific Picsum IDs for consistency
-                prompt: "Cyberpunk street level view of Tokyo at night, heavy rain, neon signs reflecting in puddles, futuristic cars, volumetric lighting, 8k resolution, unreal engine 5 render style.",
-                dimensions: "800x600"
-            },
-            {
-                id: 2,
-                title: "Ethereal Forest Spirit",
-                category: "portrait",
-                imageUrl: "https://picsum.photos/id/64/800/1000",
-                prompt: "Portrait of a forest spirit made of vines and flowers, soft natural lighting, bokeh background, intricate details, fantasy art style, oil painting texture.",
-                dimensions: "800x1000"
-            },
-            {
-                id: 3,
-                title: "Martian Colony Base",
-                category: "scifi",
-                imageUrl: "https://picsum.photos/id/163/800/600",
-                prompt: "Futuristic habitat on Mars, red dust, large glass dome, Earth in the sky, cinematic lighting, sci-fi concept art, matte painting.",
-                dimensions: "800x600"
-            },
-            {
-                id: 4,
-                title: "Mountain Lake Sunrise",
-                category: "landscape",
-                imageUrl: "https://picsum.photos/id/10/800/600",
-                prompt: "Serene lake surrounded by snow capped mountains, sunrise lighting reflecting on water, hyperrealistic, wide angle lens, 4k.",
-                dimensions: "800x600"
-            },
-            {
-                id: 5,
-                title: "Neon Geometric Flow",
-                category: "abstract",
-                imageUrl: "https://picsum.photos/id/16/800/800",
-                prompt: "Abstract geometric shapes flowing like liquid, neon blue and pink colors, dark background, 3d render, glossy texture, minimalism.",
-                dimensions: "800x800"
-            },
-            {
-                id: 6,
-                title: "Steampunk Engineer",
-                category: "portrait",
-                imageUrl: "https://picsum.photos/id/91/800/800",
-                prompt: "Old man with brass goggles and steam powered mechanical arm, victorian era clothing, steam and gears background, detailed illustration.",
-                dimensions: "800x800"
-            },
-            {
-                id: 7,
-                title: "Galactic Nebula",
-                category: "landscape",
-                imageUrl: "https://picsum.photos/id/125/800/500",
-                prompt: "View from a spaceship cockpit looking out at a vibrant purple and blue nebula, stars, cinematic composition, space art.",
-                dimensions: "800x500"
-            },
-            {
-                id: 8,
-                title: "Fluid Oil Spill",
-                category: "abstract",
-                imageUrl: "https://picsum.photos/id/180/800/600",
-                prompt: "Colorful oil mixing with water, macro photography, vibrant swirls, rainbow colors, liquid art.",
-                dimensions: "800x600"
-            }
-        ];
-
-        // --- DOM Elements ---
-        const galleryGrid = document.getElementById('galleryGrid');
-        const filterButtons = document.querySelectorAll('.filter-btn');
-        const modal = document.getElementById('imageModal');
-        const closeModalBtn = document.getElementById('closeModal');
-        const toast = document.getElementById('toast');
+    <!-- Panchang Details Modal (New) -->
+    <div id="panchangDetailModal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-slate-900/70 backdrop-blur-md transition-opacity" onclick="closePanchangModal()"></div>
         
-        // Modal Content Elements
-        const modalImg = document.getElementById('modalImg');
-        const modalTitle = document.getElementById('modalTitle');
-        const modalTags = document.getElementById('modalTags');
-        const modalPrompt = document.getElementById('modalPrompt');
-        const copyPromptBtn = document.getElementById('copyPromptBtn');
-        const dlLow = document.getElementById('dlLow');
-        const dlMed = document.getElementById('dlMed');
-        const dlHigh = document.getElementById('dlHigh');
-
-        // --- Initialization ---
-        document.addEventListener('DOMContentLoaded', () => {
-            renderGallery('all');
-        });
-
-        // --- Functions ---
-
-        // 1. Render Gallery
-        function renderGallery(filter) {
-            galleryGrid.innerHTML = ''; // Clear existing
-
-            const filteredData = filter === 'all' 
-                ? artworks 
-                : artworks.filter(art => art.category === filter);
-
-            filteredData.forEach(art => {
-                const card = document.createElement('article');
-                card.className = 'art-card';
-                card.onclick = () => openModal(art.id);
-
-                card.innerHTML = `
-                    <div class="card-image-wrapper">
-                        <img src="${art.imageUrl}" alt="${art.title}" loading="lazy">
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl p-4">
+            <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/50 animate-float">
+                
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-mv-gold-600 to-mv-accent p-6 text-white relative">
+                    <button onclick="closePanchangModal()" class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 text-white rounded-full w-8 h-8 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    <h3 class="font-serif text-2xl font-bold">Detailed Panchang</h3>
+                    <p class="text-white/80 text-sm mt-1" id="modal-date-display">Fetching date...</p>
+                    <div class="mt-3 inline-flex items-center gap-2 text-xs bg-black/20 px-3 py-1 rounded-full" id="modal-source-badge">
+                        <i class="fa-solid fa-wifi text-[10px]"></i> Estimated Data
                     </div>
-                    <div class="card-info">
-                        <div class="card-category">${art.category}</div>
-                        <h3 class="card-title">${art.title}</h3>
+                </div>
+
+                <!-- Body -->
+                <div class="p-6 max-h-[70vh] overflow-y-auto">
+                    
+                    <!-- Sun & Moon Section -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-center">
+                            <i class="fa-solid fa-sun text-mv-gold-500 text-xl mb-2"></i>
+                            <p class="text-xs text-slate-500 font-bold uppercase">Sunrise</p>
+                            <p id="modal-sunrise" class="text-lg font-bold text-slate-800">--:--</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-center">
+                            <i class="fa-solid fa-moon text-indigo-500 text-xl mb-2"></i>
+                            <p class="text-xs text-slate-500 font-bold uppercase">Sunset</p>
+                            <p id="modal-sunset" class="text-lg font-bold text-slate-800">--:--</p>
+                        </div>
                     </div>
-                `;
-                galleryGrid.appendChild(card);
-            });
+
+                    <!-- Timings Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                        <div class="flex justify-between items-center p-3 border-b border-slate-100">
+                            <span class="text-sm text-slate-600"><i class="fa-solid fa-arrow-up text-slate-400 w-5"></i> Moonrise</span>
+                            <span id="modal-moonrise" class="font-semibold text-slate-800 text-sm">--:--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 border-b border-slate-100">
+                            <span class="text-sm text-slate-600"><i class="fa-solid fa-arrow-down text-slate-400 w-5"></i> Moonset</span>
+                            <span id="modal-moonset" class="font-semibold text-slate-800 text-sm">--:--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 border-b border-slate-100">
+                            <span class="text-sm text-slate-600"><i class="fa-solid fa-clock text-mv-gold-400 w-5"></i> Abhijit Muhurat</span>
+                            <span id="modal-abhijit" class="font-semibold text-slate-800 text-sm">--:--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 border-b border-slate-100">
+                            <span class="text-sm text-red-600 font-medium"><i class="fa-solid fa-triangle-exclamation text-red-500 w-5"></i> Rahu Kalam</span>
+                            <span id="modal-rahu" class="font-semibold text-red-600 text-sm">--:--</span>
+                        </div>
+                    </div>
+
+                    <!-- Festivals -->
+                    <div>
+                        <h4 class="font-serif text-lg font-bold text-slate-800 mb-3">Festivals & Vrats</h4>
+                        <div id="modal-festivals" class="space-y-2">
+                            <p class="text-sm text-slate-400 italic">No major festivals today.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // --- MODAL LOGIC (Existing) ---
+        const modal = document.getElementById('downloadModal');
+        
+        function openDownloadModal() {
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
         }
 
-        // 2. Filter Logic
-        filterButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                // Remove active class from all
-                filterButtons.forEach(b => b.classList.remove('active'));
-                // Add active to clicked
-                btn.classList.add('active');
-                
-                // Render new content
-                renderGallery(btn.dataset.category);
-            });
-        });
-
-        // 3. Modal Logic
-        function openModal(id) {
-            const art = artworks.find(item => item.id === id);
-            if (!art) return;
-
-            // Populate Data
-            modalImg.src = art.imageUrl;
-            modalTitle.textContent = art.title;
-            modalPrompt.value = art.prompt;
-            
-            // Populate Tags
-            modalTags.innerHTML = `
-                <span class="tag">#${art.category}</span>
-                <span class="tag">AI Generated</span>
-            `;
-
-            // Setup Dummy Download Links
-            // In a real app, these would point to actual distinct file paths.
-            // Here we use the same image but with different names for demonstration.
-            setupDownloadLinks(art);
-
-            // Show Modal
-            modal.classList.add('active');
-            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        function closeDownloadModal() {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
         }
 
-        function setupDownloadLinks(art) {
-            const baseUrl = art.imageUrl;
-            
-            // Note: Picsum redirects, so these are simulated links.
-            dlLow.href = baseUrl;
-            dlLow.setAttribute('download', `${art.title}_low.jpg`);
-            
-            dlMed.href = baseUrl;
-            dlMed.setAttribute('download', `${art.title}_high.png`);
-            
-            dlHigh.href = baseUrl;
-            dlHigh.setAttribute('download', `${art.title}_original.png`);
-        }
-
-        function closeModal() {
-            modal.classList.remove('active');
-            document.body.style.overflow = 'auto'; // Restore scrolling
-        }
-
-        // Close Event Listeners
-        closeModalBtn.addEventListener('click', closeModal);
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
-        });
-
-        // 4. Copy Prompt Logic
-        copyPromptBtn.addEventListener('click', () => {
-            const textToCopy = modalPrompt.value;
-            
-            navigator.clipboard.writeText(textToCopy).then(() => {
-                showToast("Prompt copied to clipboard!");
-                
-                // Visual feedback on button
-                const originalContent = copyPromptBtn.innerHTML;
-                copyPromptBtn.innerHTML = `Copied!`;
-                copyPromptBtn.style.color = 'var(--success)';
-                
-                setTimeout(() => {
-                    copyPromptBtn.innerHTML = originalContent;
-                    copyPromptBtn.style.color = '';
-                }, 2000);
-            }).catch(err => {
-                showToast("Failed to copy prompt.");
-                console.error('Failed to copy: ', err);
-            });
-        });
-
-        // 5. Download Handler (Simulation)
-        window.handleDownload = function(event, quality) {
-            // Prevent default navigation only if we want to show a message
-            // For a real file, we might let the browser handle the download attribute directly.
-            event.preventDefault();
-            
-            showToast(`Starting download: ${quality}...`);
-            
-            // Simulate download delay
-            setTimeout(() => {
-                // In a real app with real distinct files, we would force the click here:
-                // window.location.href = event.target.href;
-                
-                // For this demo using Picsum (which blocks cross-origin downloads via JS sometimes):
-                const link = document.createElement('a');
-                link.href = event.target.href;
-                link.download = event.target.getAttribute('download');
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }, 500);
+        // --- PANCHANG LOGIC (New) ---
+        let locationData = {
+            source: 'ip',
+            lat: null,
+            lon: null,
+            city: null,
+            country: null,
+            timezone: null
         };
+        let currentPanchangData = {};
 
-        // 6. Toast Notification
-        function showToast(message) {
-            toast.textContent = message;
-            toast.classList.add('show');
-            
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchIPLocation();
+            // Set date display
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('modal-date-display').innerText = now.toLocaleDateString('en-US', options);
+        });
+
+        // 1. IP Location
+        async function fetchIPLocation() {
+            try {
+                const response = await fetch('https://ip-api.com/json/?fields=status,message,country,countryCode,region,regionName,city,zip,lat,lon,timezone');
+                const data = await response.json();
+                
+                if (data.status !== 'fail') {
+                    locationData = { 
+                        source: 'ip', 
+                        lat: data.lat, 
+                        lon: data.lon, 
+                        city: data.city, 
+                        country: data.country, 
+                        timezone: data.timezone 
+                    };
+                    updateUI();
+                    fetchPanchangData();
+                } else {
+                    setDefaultLocation();
+                }
+            } catch (error) {
+                console.error(error);
+                setDefaultLocation();
+            }
         }
 
+        // 2. GPS Location
+        function getAccurateLocation() {
+            if (!navigator.geolocation) return alert("Geolocation not supported");
+
+            const btn = document.getElementById('get-accurate-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Locating...';
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    locationData = {
+                        source: 'gps',
+                        lat: pos.coords.latitude,
+                        lon: pos.coords.longitude,
+                        city: 'Your Location',
+                        country: '',
+                        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+                    };
+                    updateUI();
+                    fetchPanchangData();
+                    
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> Accurate Data Active';
+                },
+                (err) => {
+                    alert("Permission denied. Using estimated location.");
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-crosshairs"></i> Get Accurate Data';
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+
+        function setDefaultLocation() {
+            locationData = { source: 'default', lat: 28.6139, lon: 77.2090, city: 'New Delhi', country: 'India', timezone: 'Asia/Kolkata' };
+            updateUI();
+            fetchPanchangData();
+        }
+
+        // 3. Fetch Data
+        async function fetchPanchangData() {
+            // Mock Data Simulation - Replace with real API call
+            await new Promise(r => setTimeout(r, 800));
+            
+            const isAccurate = locationData.source === 'gps';
+            const sourcePrefix = isAccurate ? 'Accurate' : 'Est.';
+            const timeOffset = (locationData.lon || 0) / 15; 
+            
+            const formatTime = (h) => {
+                const hr = Math.floor(h) % 24;
+                const min = Math.floor((h - hr) * 60);
+                const ampm = hr >= 12 ? 'PM' : 'AM';
+                const dhr = hr > 12 ? hr - 12 : (hr === 0 ? 12 : hr);
+                const dmin = min < 10 ? '0'+min : min;
+                return `${dhr}:${dmin} ${ampm}`;
+            };
+
+            const baseSunrise = 6 + timeOffset;
+            const baseSunset = 18 + timeOffset;
+
+            currentPanchangData = {
+                tithi: `Krishna Ekadashi (${sourcePrefix})`,
+                nakshatra: `Purva Bhadrapada (${sourcePrefix})`,
+                yoga: `Shubh (${sourcePrefix})`,
+                quote: `Fasting brings clarity. (${sourcePrefix} Data)`,
+                sunrise: formatTime(baseSunrise),
+                sunset: formatTime(baseSunset),
+                moonrise: formatTime(baseSunrise + 9),
+                moonset: formatTime(baseSunset - 2),
+                abhijit: `${formatTime(11 + timeOffset)} - ${formatTime(12 + timeOffset)}`,
+                rahu: `${formatTime(baseSunrise + 4.5)} - ${formatTime(baseSunrise + 6)}`,
+                festivals: getMockFestivals()
+            };
+
+            updateUI();
+        }
+
+        function getMockFestivals() {
+            const day = new Date().getDate();
+            if (day % 5 === 0) return [{name: "Ekadashi Vrat", type: "Fasting"}];
+            if (day === 15) return [{name: "Purnima", type: "Holy"}];
+            return [];
+        }
+
+        // 4. Update UI
+        function updateUI() {
+            // Badge
+            const badge = document.getElementById('panchang-badge');
+            const badgeText = document.getElementById('panchang-badge-text');
+            const modalBadge = document.getElementById('modal-source-badge');
+            
+            if (locationData.source === 'gps') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold border border-green-200 mb-2 transition-colors duration-300';
+                badge.innerHTML = '<i class="fa-solid fa-check-circle text-[10px]"></i> Accurate Data';
+                modalBadge.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> Precise GPS Data';
+                modalBadge.className = 'mt-3 inline-flex items-center gap-2 text-xs bg-green-500 text-white px-3 py-1 rounded-full';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-mv-gold-100 text-mv-gold-700 text-xs font-bold border border-mv-gold-200 mb-2 transition-colors duration-300';
+                badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Estimated Data';
+                modalBadge.innerHTML = '<i class="fa-solid fa-wifi"></i> IP-Based Estimate';
+                modalBadge.className = 'mt-3 inline-flex items-center gap-2 text-xs bg-mv-gold-200 text-mv-gold-800 px-3 py-1 rounded-full';
+            }
+
+            // Text
+            document.getElementById('location-display').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${locationData.city}, ${locationData.country || ''} (${locationData.source.toUpperCase()})`;
+            document.getElementById('tithi-value').innerText = currentPanchangData.tithi || "--";
+            document.getElementById('nakshatra-value').innerText = currentPanchangData.nakshatra || "--";
+            document.getElementById('yoga-value').innerText = currentPanchangData.yoga || "--";
+            document.getElementById('daily-quote').innerText = currentPanchangData.quote || "--";
+        }
+
+        // 5. Modal Interactions
+        function openPanchangModal() {
+            document.getElementById('modal-sunrise').innerText = currentPanchangData.sunrise || "--";
+            document.getElementById('modal-sunset').innerText = currentPanchangData.sunset || "--";
+            document.getElementById('modal-moonrise').innerText = currentPanchangData.moonrise || "--";
+            document.getElementById('modal-moonset').innerText = currentPanchangData.moonset || "--";
+            document.getElementById('modal-abhijit').innerText = currentPanchangData.abhijit || "--";
+            document.getElementById('modal-rahu').innerText = currentPanchangData.rahu || "--";
+            
+            // Festivals
+            const festContainer = document.getElementById('modal-festivals');
+            festContainer.innerHTML = '';
+            if (currentPanchangData.festivals && currentPanchangData.festivals.length > 0) {
+                currentPanchangData.festivals.forEach(f => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-orange-50 border-l-4 border-orange-400 p-3 rounded-r-lg';
+                    div.innerHTML = `<span class="font-bold text-orange-800">${f.name}</span><br><span class="text-xs text-orange-600">${f.type}</span>`;
+                    festContainer.appendChild(div);
+                });
+            } else {
+                festContainer.innerHTML = '<p class="text-sm text-slate-400 italic">No major festivals today.</p>';
+            }
+
+            document.getElementById('panchangDetailModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePanchangModal() {
+            document.getElementById('panchangDetailModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- QUIZ & PROMPT LOGIC (Existing) ---
+        function checkAnswer(btn, isCorrect) {
+            const feedback = document.getElementById('quiz-feedback');
+            const allBtns = document.getElementById('quiz-options').getElementsByTagName('button');
+            for(let b of allBtns) {
+                b.disabled = true;
+                b.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            if(isCorrect) {
+                btn.classList.remove('border-slate-200', 'hover:border-mv-gold-400');
+                btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                feedback.innerHTML = '<span class="text-green-600"><i class="fa-solid fa-circle-check"></i> Correct! Lord Krishna guided Arjuna through the war.</span>';
+                feedback.classList.remove('hidden');
+            } else {
+                btn.classList.remove('border-slate-200', 'hover:border-mv-gold-400');
+                btn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+                feedback.innerHTML = '<span class="text-red-600"><i class="fa-solid fa-circle-xmark"></i> Incorrect. The correct answer is Lord Krishna.</span>';
+                feedback.classList.remove('hidden');
+                allBtns[1].classList.add('bg-green-50', 'border-green-400');
+            }
+        }
+
+        function copyPrompt() {
+            const promptText = document.getElementById('prompt-text').innerText;
+            navigator.clipboard.writeText(promptText).then(() => {
+                const el = document.getElementById('prompt-text');
+                const originalColor = el.style.color;
+                el.style.color = '#D97706';
+                setTimeout(() => { el.style.color = originalColor; }, 300);
+            });
+        }
+
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('shadow-md');
+                nav.classList.replace('bg-opacity-75', 'bg-opacity-95');
+            } else {
+                nav.classList.remove('shadow-md');
+            }
+        });
     </script>
 </body>
 </html>
